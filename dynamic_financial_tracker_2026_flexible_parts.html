@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic Financial Tracker 2026 — Flexible Parts</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0d10; --s1:#13151b; --s2:#1a1d26; --s3:#212535;
+  --border:#2d3347; --border2:#3d4460; --text:#e8ecf5;
+  --muted:#6b748a; --muted2:#8b95ae; --green:#2ecc8a; --red:#e05555;
+  --yellow:#f5c842; --blue:#5b8af5; --orange:#f07030; --purple:#9b6ef5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Sarabun',system-ui,sans-serif;font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit}
+button{border:1px solid var(--border2);background:var(--s3);color:var(--text);border-radius:10px;padding:8px 11px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.good{border-color:rgba(46,204,138,.35);background:rgba(46,204,138,.10);color:var(--green)}
+button.bad{border-color:rgba(224,85,85,.35);background:rgba(224,85,85,.10);color:#ff9b9b}
+button.warn{border-color:rgba(245,200,66,.35);background:rgba(245,200,66,.08);color:var(--yellow)}
+input,select,textarea{background:var(--s1);border:1px solid var(--border2);color:var(--text);border-radius:9px;padding:7px 9px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+input[type=number]{font-family:'JetBrains Mono',monospace;text-align:right}
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow:auto;padding:18px 10px}
+.logo{padding:0 10px 16px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.logo h2{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--blue);letter-spacing:.08em}
+.logo p{font-size:11px;color:var(--muted);margin-top:3px}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:9px 10px 5px}
+.nav-item{display:flex;gap:8px;align-items:center;width:100%;background:transparent;border:0;color:var(--muted2);padding:8px 10px;border-radius:8px;text-align:left}
+.nav-item.active,.nav-item:hover{background:rgba(91,138,245,.12);color:var(--blue)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--blue)}
+.main{flex:1;min-width:0}
+.header{position:sticky;top:0;z-index:30;background:rgba(12,13,16,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.header h1{font-size:20px}
+.badge{font-family:'JetBrains Mono',monospace;font-size:11px;border:1px solid var(--border2);border-radius:999px;padding:5px 10px;color:var(--muted2)}
+.content{max-width:1180px;padding:22px 24px 70px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.card{background:var(--s2);border:1px solid var(--border);border-radius:16px;padding:16px}
+.kpi-label{font-size:11px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}
+.kpi-value{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.blue{color:var(--blue)}.orange{color:var(--orange)}.muted{color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.alert{display:none;margin-bottom:12px;border:1px solid rgba(224,85,85,.3);background:rgba(224,85,85,.08);color:#ffb4b4;border-radius:12px;padding:12px 14px}
+.alert.show{display:block}
+.month-page{display:none}.month-page.active{display:block}
+.month-top{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.07em}
+.field input{width:100%}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.part{background:var(--s2);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.part-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.part-head h3{font-size:15px}
+.part-body{padding:14px 16px}
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid rgba(255,255,255,.06);padding:7px 5px;vertical-align:middle}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:left}
+td.amount,th.amount{text-align:right}
+.item-name{min-width:160px;width:100%}
+.item-note{min-width:120px;width:100%}
+.item-amount{width:110px}
+.item-type{width:92px}
+.item-date{width:72px}
+.rowbtn{padding:5px 8px;border-radius:8px}
+.totalbox{background:var(--s3);border:1px solid var(--border2);border-radius:12px;padding:12px;margin-top:12px}
+.sumrow{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13px}
+.sumrow.total{border-top:1px solid var(--border2);margin-top:7px;padding-top:9px;font-size:15px;font-weight:700}
+.mono{font-family:'JetBrains Mono',monospace}
+.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+.note{margin:14px 0;border-left:4px solid var(--yellow);background:rgba(245,200,66,.08);border-radius:12px;padding:12px;color:#f7e6aa}
+.overview-table{overflow:auto}
+.overview-table table{min-width:900px}
+.progress{height:7px;border-radius:999px;background:var(--s3);overflow:hidden}
+.progress > div{height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:999px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.modal-inner{background:#0d1320;border:1px solid var(--border);border-radius:18px;max-width:920px;width:100%;padding:16px;max-height:86vh;overflow:auto}
+.modal textarea{width:100%;min-height:360px;font-family:'JetBrains Mono',monospace;font-size:12px}
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--s1);border-top:1px solid var(--border);z-index:50;padding:6px;gap:4px;overflow:auto}
+.mobile-nav button{font-size:11px;white-space:nowrap;background:transparent;border:0;color:var(--muted2)}
+.mobile-nav button.active{color:var(--blue);background:rgba(91,138,245,.12)}
+@media(max-width:980px){
+  .sidebar{display:none}.mobile-nav{display:flex}.content{padding:16px 14px 80px}.header{padding:12px 14px}
+  .kpis,.month-top,.parts,.summary{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><h2>FIN TRACKER</h2><p>Dynamic Plan 2026</p></div>
+    <div class="nav-label">Overview</div>
+    <button class="nav-item active" data-page="overview"><span class="dot"></span>ภาพรวมทั้งปี</button>
+    <div class="nav-label">Months</div>
+    <div id="navMonths"></div>
+  </aside>
+  <main class="main">
+    <div class="header">
+      <div>
+        <h1 id="pageTitle">ภาพรวมทั้งปี 2026</h1>
+        <div class="muted" style="font-size:12px" id="pageSub">Dynamic money cascade tracker</div>
+      </div>
+      <span class="badge" id="pageBadge">MASTER</span>
+    </div>
+    <div class="content">
+      <section id="page-overview" class="month-page active">
+        <div class="kpis">
+          <div class="card"><div class="kpi-label">ยอดปลายปี</div><div class="kpi-value" id="kYearEnd">-</div><div class="kpi-sub">เงินเหลือ/ขาดหลัง ธ.ค.</div></div>
+          <div class="card"><div class="kpi-label">เดือนที่ตึงสุด</div><div class="kpi-value" id="kWorst">-</div><div class="kpi-sub">ดูเพื่อเตรียมแผนสำรอง</div></div>
+          <div class="card"><div class="kpi-label">รายรับรวม</div><div class="kpi-value green" id="kIncome">-</div><div class="kpi-sub">Service + เงินเดือน + เงินเข้าพิเศษ</div></div>
+          <div class="card"><div class="kpi-label">รายจ่ายรวม</div><div class="kpi-value red" id="kExpense">-</div><div class="kpi-sub">ทุก part รวมเหตุฉุกเฉิน</div></div>
+        </div>
+        <div class="card">
+          <h2 style="font-size:18px;margin-bottom:8px">ระบบที่ทำให้ไฟล์นี้ Dynamic</h2>
+          <p class="muted">เดือนก่อนเหลือ/ขาดเท่าไหร่ จะยกไปเป็นยอดตั้งต้นของเดือนถัดไปทันที ถ้าเพิ่มรายการ “แฟนยืมเงิน”, “ยืมเพื่อน”, “คืนเพื่อน”, “กดบัตรมาใช้ก่อน” ใน Part ไหน ตัวเลขทั้งเดือนนั้นและเดือนถัดไปจะเปลี่ยนตามอัตโนมัติ</p>
+          <div class="toolbar">
+            <button class="good" onclick="save()">บันทึก</button>
+            <button onclick="exportJSON()">Export JSON</button>
+            <button onclick="openImport()">Import JSON</button>
+            <button class="warn" onclick="copyPrevToCurrent()">คัดลอกโครงสร้างเดือนก่อน → เดือนที่เปิดอยู่</button>
+            <button class="bad" onclick="resetAll()">Reset</button>
+          </div>
+        </div>
+        <div class="card overview-table" style="margin-top:16px">
+          <h2 style="font-size:18px;margin-bottom:10px">Timeline รายเดือน</h2>
+          <table>
+            <thead><tr><th>เดือน</th><th>Phase</th><th class="amount">Service</th><th class="amount">เงินเดือน</th><th class="amount">หลัง Part 15</th><th class="amount">ปลายเดือน</th><th>สถานะ</th></tr></thead>
+            <tbody id="overviewRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <div id="monthPages"></div>
+    </div>
+  </main>
+</div>
+
+<nav class="mobile-nav" id="mobileNav"></nav>
+
+<div class="modal" id="jsonModal">
+  <div class="modal-inner">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px">
+      <h2 id="modalTitle" style="font-size:18px">JSON</h2>
+      <button onclick="closeModal()">ปิด</button>
+    </div>
+    <textarea id="jsonText"></textarea>
+    <div class="toolbar">
+      <button class="good" onclick="importJSON()">Import</button>
+      <button onclick="copyJSON()">Copy</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "tee_dynamic_fin_tracker_2026_flexible_v2";
+
+const DEFAULT_DATA = {
+  active:"overview",
+  months:[
+    {id:"may", name:"พฤษภาคม 2026", short:"พ.ค.", phase:"Phase 1 · Kill Easy Cash", season:"LOW", service:2800, salary:12000, opening:1577.43,
+      part15:[
+        {name:"ค่าฟัน", due:"15", type:"expense", amount:1500, note:""},
+        {name:"ผ่อนคอม", due:"15", type:"expense", amount:443, note:""},
+        {name:"น้ำมันรถ", due:"15", type:"expense", amount:300, note:""},
+        {name:"ค่ากินครึ่งแรก", due:"15", type:"expense", amount:1200, note:""},
+        {name:"ค่าเน็ตมือถือ", due:"18", type:"expense", amount:373.43, note:""},
+        {name:"ประกันชีวิต", due:"21", type:"expense", amount:561, note:""}
+      ],
+      part30:[
+        {name:"ค่าหอพัก", due:"30", type:"expense", amount:2300, note:""},
+        {name:"ค่าสาธารณูปโภค", due:"30", type:"expense", amount:400, note:""},
+        {name:"ค่ากินครึ่งหลัง", due:"30", type:"expense", amount:1200, note:""},
+        {name:"ประกันสังคม", due:"30", type:"expense", amount:600, note:""},
+        {name:"งวด SEasy + โปะปิด E & A", due:"30", type:"expense", amount:3619, note:""},
+        {name:"บัตร Umay+ ขั้นต่ำ", due:"30", type:"expense", amount:561, note:""}
+      ]},
+    {id:"jun", name:"มิถุนายน 2026", short:"มิ.ย.", phase:"Phase 1 Final · Close Easy Cash", season:"LOW", service:2800, salary:12000,
+      part15:[], part30:[
+        {name:"ค่าหอพัก", due:"30", type:"expense", amount:2300, note:""},
+        {name:"ค่าสาธารณูปโภค", due:"30", type:"expense", amount:400, note:""},
+        {name:"ค่ากินครึ่งหลัง", due:"30", type:"expense", amount:1200, note:""},
+        {name:"ประกันสังคม", due:"30", type:"expense", amount:600, note:""},
+        {name:"โปะปิด Easy Cash ทั้งหมด", due:"30", type:"expense", amount:3963, note:""},
+        {name:"บัตร Umay+ ขั้นต่ำ", due:"30", type:"expense", amount:561, note:""}
+      ]},
+    {id:"jul", name:"กรกฎาคม 2026", short:"ก.ค.", phase:"Phase 2 · Kill Umay+", season:"MID", service:4500, salary:12000, part15:[], part30:[
+        {name:"ค่าหอพัก", due:"30", type:"expense", amount:2300, note:""},
+        {name:"ค่าสาธารณูปโภค", due:"30", type:"expense", amount:400, note:""},
+        {name:"ค่ากินครึ่งหลัง", due:"30", type:"expense", amount:1200, note:""},
+        {name:"ประกันสังคม", due:"30", type:"expense", amount:600, note:""},
+        {name:"Umay+ ขั้นต่ำ", due:"30", type:"expense", amount:561, note:""},
+        {name:"โปะ Umay+", due:"30", type:"expense", amount:6000, note:""}
+      ]},
+    {id:"aug", name:"สิงหาคม 2026", short:"ส.ค.", phase:"Phase 2 Final · Close Umay+", season:"MID", service:5000, salary:12000, part15:[], part30:[
+        {name:"ค่าหอพัก", due:"30", type:"expense", amount:2300, note:""},
+        {name:"ค่าสาธารณูปโภค", due:"30", type:"expense", amount:400, note:""},
+        {name:"ค่ากินครึ่งหลัง", due:"30", type:"expense", amount:1200, note:""},
+        {name:"ประกันสังคม", due:"30", type:"expense", amount:600, note:""},
+        {name:"โปะปิด Umay+ รวมดอก", due:"30", type:"expense", amount:9800, note:"แก้ตามยอดปิดจริงได้"}
+      ]},
+    {id:"sep", name:"กันยายน 2026", short:"ก.ย.", phase:"Phase 3 · Debt Free / Start Saving", season:"LOW", service:2500, salary:12000, part15:[], part30:[
+        {name:"ค่าหอพัก", due:"30", type:"expense", amount:2300, note:""},
+        {name:"ค่าสาธารณูปโภค", due:"30", type:"expense", amount:400, note:""},
+        {name:"ค่ากินครึ่งหลัง", due:"30", type:"expense", amount:1200, note:""},
+        {name:"ประกันสังคม", due:"30", type:"expense", amount:600, note:""},
+        {name:"เงินเก็บ/ทอง", due:"30", type:"expense", amount:5000, note:"ถ้าไม่อยากให้นับเป็นรายจ่าย ให้เปลี่ยนเป็น note เอง"}
+      ]},
+    {id:"oct", name:"ตุลาคม 2026", short:"ต.ค.", phase:"Phase 3 · Max Saving", season:"MID-HIGH", service:5000, salary:12000, part15:[], part30:[
+        {name:"ค่าหอพัก", due:"30", type:"expense", amount:2300, note:""},
+        {name:"ค่าสาธารณูปโภค", due:"30", type:"expense", amount:400, note:""},
+        {name:"ค่ากินครึ่งหลัง", due:"30", type:"expense", amount:1200, note:""},
+        {name:"ประกันสังคม", due:"30", type:"expense", amount:600, note:""},
+        {name:"เงินเก็บ/ทอง", due:"30", type:"expense", amount:6000, note:""}
+      ]},
+    {id:"nov", name:"พฤศจิกายน 2026", short:"พ.ย.", phase:"Phase 3 · High Season", season:"HIGH", service:6500, salary:12000, part15:[], part30:[
+        {name:"ค่าหอพัก", due:"30", type:"expense", amount:2300, note:""},
+        {name:"ค่าสาธารณูปโภค", due:"30", type:"expense", amount:400, note:""},
+        {name:"ค่ากินครึ่งหลัง", due:"30", type:"expense", amount:1200, note:""},
+        {name:"ประกันสังคม", due:"30", type:"expense", amount:600, note:""},
+        {name:"เงินเก็บ/ทอง", due:"30", type:"expense", amount:7500, note:""}
+      ]},
+    {id:"dec", name:"ธันวาคม 2026", short:"ธ.ค.", phase:"Phase 3 · Peak Season", season:"PEAK", service:8000, salary:12000, part15:[], part30:[
+        {name:"ค่าหอพัก", due:"30", type:"expense", amount:2300, note:""},
+        {name:"ค่าสาธารณูปโภค", due:"30", type:"expense", amount:400, note:""},
+        {name:"ค่ากินครึ่งหลัง", due:"30", type:"expense", amount:1200, note:""},
+        {name:"ประกันสังคม", due:"30", type:"expense", amount:600, note:""},
+        {name:"เงินเก็บ/ทอง", due:"30", type:"expense", amount:9000, note:""}
+      ]}
+  ]
+};
+
+// fill empty part15 from May template
+DEFAULT_DATA.months.forEach((m,i)=>{
+  if(i>0 && (!m.part15 || m.part15.length===0)){
+    m.part15 = JSON.parse(JSON.stringify(DEFAULT_DATA.months[0].part15));
+  }
+});
+
+let data = load();
+
+function load(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(saved && saved.months) return saved;
+  }catch(e){}
+  return structuredClone(DEFAULT_DATA);
+}
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); render(); }
+function resetAll(){
+  if(confirm("Reset กลับค่าเริ่มต้นทั้งหมด? ข้อมูลที่แก้เองจะหาย")){ data = structuredClone(DEFAULT_DATA); save(); }
+}
+function money(n){
+  n = Number(n || 0);
+  return "฿" + n.toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function signedValue(item){ return item.type === "income" ? Number(item.amount||0) : -Number(item.amount||0); }
+function partSum(items){ return (items||[]).reduce((s,x)=>s+signedValue(x),0); }
+function incomeSum(items){ return (items||[]).filter(x=>x.type==="income").reduce((s,x)=>s+Number(x.amount||0),0); }
+function expenseSum(items){ return (items||[]).filter(x=>x.type!=="income").reduce((s,x)=>s+Number(x.amount||0),0); }
+
+function calcAll(){
+  let results = [], carry = 0, totalIncome = 0, totalExpense = 0, worst = {name:"-", end:Infinity};
+  data.months.forEach((m,idx)=>{
+    const opening = idx===0 ? Number(m.opening||0) : carry;
+    const p15 = partSum(m.part15);
+    const after15 = opening + Number(m.service||0) + p15;
+    const p30 = partSum(m.part30);
+    const end = after15 + Number(m.salary||0) + p30;
+    const inc = Number(m.service||0) + Number(m.salary||0) + incomeSum(m.part15) + incomeSum(m.part30) + (idx===0 ? Number(m.opening||0) : 0);
+    const exp = expenseSum(m.part15) + expenseSum(m.part30);
+    totalIncome += inc; totalExpense += exp;
+    if(end < worst.end) worst = {name:m.short, end};
+    results.push({opening,p15,after15,p30,end,inc,exp,totalIncome,totalExpense,worst});
+    carry = end;
+  });
+  return results;
+}
+
+function render(){
+  buildNav();
+  buildPages();
+  updateOverview();
+  showPage(data.active || "overview", false);
+}
+function buildNav(){
+  const nav = document.getElementById("navMonths");
+  const mob = document.getElementById("mobileNav");
+  nav.innerHTML = ""; mob.innerHTML = "";
+  const ov1 = document.querySelector('[data-page="overview"]');
+  ov1.onclick = () => showPage("overview", true);
+  const mobOv = document.createElement("button");
+  mobOv.dataset.page="overview"; mobOv.textContent="📊 ภาพรวม"; mobOv.onclick=()=>showPage("overview",true);
+  mob.appendChild(mobOv);
+  data.months.forEach(m=>{
+    const b = document.createElement("button");
+    b.className = "nav-item"; b.dataset.page = m.id; b.innerHTML = `<span class="dot"></span>${m.short} 2026`;
+    b.onclick = () => showPage(m.id, true);
+    nav.appendChild(b);
+    const mb = document.createElement("button");
+    mb.dataset.page=m.id; mb.textContent=m.short; mb.onclick=()=>showPage(m.id,true);
+    mob.appendChild(mb);
+  });
+}
+function buildPages(){
+  const root = document.getElementById("monthPages");
+  root.innerHTML = "";
+  const res = calcAll();
+  data.months.forEach((m,idx)=>{
+    const r = res[idx];
+    const sec = document.createElement("section");
+    sec.id = `page-${m.id}`;
+    sec.className = "month-page";
+    sec.innerHTML = monthHTML(m,idx,r);
+    root.appendChild(sec);
+  });
+}
+function monthHTML(m,idx,r){
+  const p15Expense = expenseSum(m.part15), p15Income = incomeSum(m.part15);
+  const p30Expense = expenseSum(m.part30), p30Income = incomeSum(m.part30);
+  const danger = r.after15 < 0 || r.end < 0;
+  return `
+    <div class="alert ${danger?'show':''}">
+      ${r.after15 < 0 ? `⚠️ หลัง Part 15 ขาด ${money(Math.abs(r.after15))} ต้องลดรายจ่าย/เพิ่มเงินเข้าในรอบ 15 หรือยอดจะลากไปสิ้นเดือน` : ""}
+      ${r.end < 0 ? `<br>⚠️ ปลายเดือนขาด ${money(Math.abs(r.end))} เดือนถัดไปจะเริ่มติดลบทันที` : ""}
+    </div>
+    <div class="month-top">
+      <div class="card field"><label>ยอดยกมา</label><div class="kpi-value ${r.opening>=0?'green':'red'}">${money(r.opening)}</div><div class="kpi-sub">${idx===0?'แก้ได้ในช่องด้านล่าง':'มาจากเดือนก่อนอัตโนมัติ'}</div></div>
+      <div class="card field"><label>Service วันที่ 15</label><input type="number" step="0.01" value="${m.service}" onchange="setMonth(${idx},'service',this.value)"></div>
+      <div class="card field"><label>เงินเดือนสิ้นเดือน</label><input type="number" step="0.01" value="${m.salary}" onchange="setMonth(${idx},'salary',this.value)"></div>
+      <div class="card field"><label>ยอดปลายเดือน</label><div class="kpi-value ${r.end>=0?'green':'red'}">${money(r.end)}</div><div class="kpi-sub">ยกไปเดือนถัดไป</div></div>
+    </div>
+    ${idx===0 ? `<div class="card field" style="margin-bottom:16px"><label>ยอดตั้งต้นก่อน พ.ค. / เงินกันไว้จากเดือนก่อน</label><input type="number" step="0.01" value="${m.opening||0}" onchange="setMonth(${idx},'opening',this.value)"></div>` : ""}
+    <div class="parts">
+      ${partHTML(idx,"part15","Part 1 — วันที่ 15 / 18 / 21",m.part15,p15Income,p15Expense,r.p15,r.after15)}
+      ${partHTML(idx,"part30","Part 2 — สิ้นเดือน",m.part30,p30Income,p30Expense,r.p30,r.end)}
+    </div>
+    <div class="summary">
+      <div class="card"><div class="kpi-label">หลัง Part 15</div><div class="kpi-value ${r.after15>=0?'green':'red'}">${money(r.after15)}</div></div>
+      <div class="card"><div class="kpi-label">รวม Part 15</div><div class="kpi-value ${r.p15>=0?'green':'red'}">${money(r.p15)}</div></div>
+      <div class="card"><div class="kpi-label">รวม Part สิ้นเดือน</div><div class="kpi-value ${r.p30>=0?'green':'red'}">${money(r.p30)}</div></div>
+      <div class="card"><div class="kpi-label">เดือนนี้รับเข้า</div><div class="kpi-value green">${money(r.inc)}</div></div>
+      <div class="card"><div class="kpi-label">เดือนนี้จ่ายออก</div><div class="kpi-value red">${money(r.exp)}</div></div>
+    </div>
+    <div class="note">
+      ทริกใช้จริง: รายการเงินออกเลือก “จ่ายออก” เช่น แฟนยืมเงิน / คืนเพื่อน / ใช้เกิน ส่วนเงินเข้าเลือก “เงินเข้า” เช่น ยืมเพื่อน / กดบัตรมาเสริม / รายได้พิเศษ ตัวเลขจะ Cascade ต่อทุกเดือนเอง
+    </div>
+  `;
+}
+function partHTML(monthIdx, partKey, title, rows, income, expense, total, after){
+  const trs = rows.map((it,i)=>`
+    <tr>
+      <td><input class="item-name" value="${esc(it.name)}" onchange="setItem(${monthIdx},'${partKey}',${i},'name',this.value)"></td>
+      <td><input class="item-date" value="${esc(it.due||'')}" onchange="setItem(${monthIdx},'${partKey}',${i},'due',this.value)"></td>
+      <td><select class="item-type" onchange="setItem(${monthIdx},'${partKey}',${i},'type',this.value)">
+        <option value="expense" ${it.type!=='income'?'selected':''}>จ่ายออก</option>
+        <option value="income" ${it.type==='income'?'selected':''}>เงินเข้า</option>
+      </select></td>
+      <td class="amount"><input class="item-amount" type="number" step="0.01" value="${Number(it.amount||0)}" onchange="setItem(${monthIdx},'${partKey}',${i},'amount',this.value)"></td>
+      <td><input class="item-note" value="${esc(it.note||'')}" onchange="setItem(${monthIdx},'${partKey}',${i},'note',this.value)"></td>
+      <td><button class="rowbtn bad" onclick="deleteItem(${monthIdx},'${partKey}',${i})">ลบ</button></td>
+    </tr>`).join("");
+  return `<div class="part">
+    <div class="part-head"><h3>${title}</h3><button class="good" onclick="addItem(${monthIdx},'${partKey}')">+ เพิ่มแถว</button></div>
+    <div class="part-body">
+      <table>
+        <thead><tr><th>รายการ</th><th>วัน</th><th>ประเภท</th><th class="amount">ยอด</th><th>โน้ต</th><th></th></tr></thead>
+        <tbody>${trs}</tbody>
+      </table>
+      <div class="totalbox">
+        <div class="sumrow"><span>เงินเข้าใน Part นี้</span><span class="mono green">${money(income)}</span></div>
+        <div class="sumrow"><span>จ่ายออกใน Part นี้</span><span class="mono red">${money(expense)}</span></div>
+        <div class="sumrow total"><span>ยอดสุทธิ Part นี้</span><span class="mono ${total>=0?'green':'red'}">${money(total)}</span></div>
+        <div class="sumrow total"><span>ยอดหลังจบ Part</span><span class="mono ${after>=0?'green':'red'}">${money(after)}</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+function updateOverview(){
+  const res = calcAll();
+  const last = res[res.length-1];
+  document.getElementById("kYearEnd").textContent = money(last.end);
+  document.getElementById("kYearEnd").className = "kpi-value " + (last.end>=0?"green":"red");
+  document.getElementById("kWorst").textContent = `${last.worst.name} ${money(last.worst.end)}`;
+  document.getElementById("kWorst").className = "kpi-value " + (last.worst.end>=0?"green":"red");
+  document.getElementById("kIncome").textContent = money(last.totalIncome);
+  document.getElementById("kExpense").textContent = money(last.totalExpense);
+  const body = document.getElementById("overviewRows");
+  body.innerHTML = data.months.map((m,i)=>{
+    const r = res[i];
+    const ratio = Math.max(0, Math.min(100, (r.end + 10000) / 30000 * 100));
+    return `<tr>
+      <td><b>${m.short}</b><br><span class="muted">${m.name}</span></td>
+      <td>${m.phase}<br><div class="progress" style="margin-top:5px"><div style="width:${ratio}%"></div></div></td>
+      <td class="amount mono">${money(m.service)}</td>
+      <td class="amount mono">${money(m.salary)}</td>
+      <td class="amount mono ${r.after15>=0?'green':'red'}">${money(r.after15)}</td>
+      <td class="amount mono ${r.end>=0?'green':'red'}">${money(r.end)}</td>
+      <td>${r.end>=0?'✅ รอด':'⚠️ ติดลบ'}</td>
+    </tr>`;
+  }).join("");
+}
+function showPage(id, persist=true){
+  if(persist){ data.active = id; localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+  document.querySelectorAll(".month-page").forEach(p=>p.classList.remove("active"));
+  const page = document.getElementById(`page-${id}`);
+  if(page) page.classList.add("active");
+  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active", b.dataset.page===id));
+  if(id==="overview"){
+    document.getElementById("pageTitle").textContent = "ภาพรวมทั้งปี 2026";
+    document.getElementById("pageSub").textContent = "Dynamic money cascade tracker";
+    document.getElementById("pageBadge").textContent = "MASTER";
+  }else{
+    const m = data.months.find(x=>x.id===id);
+    document.getElementById("pageTitle").textContent = m.name;
+    document.getElementById("pageSub").textContent = m.phase;
+    document.getElementById("pageBadge").textContent = m.season;
+  }
+}
+function setMonth(idx,key,val){
+  data.months[idx][key] = key==="name" ? val : Number(val||0);
+  save();
+}
+function setItem(monthIdx,partKey,itemIdx,key,val){
+  const item = data.months[monthIdx][partKey][itemIdx];
+  item[key] = key==="amount" ? Number(val||0) : val;
+  save();
+}
+function addItem(monthIdx,partKey){
+  data.months[monthIdx][partKey].push({name:"รายการใหม่",due:"",type:"expense",amount:0,note:""});
+  save();
+}
+function deleteItem(monthIdx,partKey,itemIdx){
+  data.months[monthIdx][partKey].splice(itemIdx,1);
+  save();
+}
+function copyPrevToCurrent(){
+  const id = data.active;
+  const idx = data.months.findIndex(m=>m.id===id);
+  if(idx<=0){ alert("ต้องเปิดเดือนที่ไม่ใช่เดือนแรกก่อน"); return; }
+  if(confirm("คัดลอก Part 15 และ Part สิ้นเดือนจากเดือนก่อนหน้ามาทับเดือนนี้?")){
+    data.months[idx].part15 = structuredClone(data.months[idx-1].part15);
+    data.months[idx].part30 = structuredClone(data.months[idx-1].part30);
+    save();
+  }
+}
+function exportJSON(){
+  document.getElementById("modalTitle").textContent = "Export JSON";
+  document.getElementById("jsonText").value = JSON.stringify(data,null,2);
+  document.getElementById("jsonModal").classList.add("show");
+}
+function openImport(){
+  document.getElementById("modalTitle").textContent = "Import JSON";
+  document.getElementById("jsonText").value = "";
+  document.getElementById("jsonModal").classList.add("show");
+}
+function closeModal(){ document.getElementById("jsonModal").classList.remove("show"); }
+function importJSON(){
+  try{
+    const d = JSON.parse(document.getElementById("jsonText").value);
+    if(!d.months || !Array.isArray(d.months)) throw new Error("JSON ไม่มี months");
+    data = d; save(); closeModal();
+  }catch(e){ alert("Import ไม่สำเร็จ: " + e.message); }
+}
+function copyJSON(){
+  navigator.clipboard.writeText(document.getElementById("jsonText").value);
+  alert("คัดลอกแล้ว");
+}
+function esc(v){
+  return String(v??"").replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+}
+render();
+</script>
+</body>
+</html>
